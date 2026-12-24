@@ -11,6 +11,7 @@ import { taskAgentRoutes } from './task-agent.js';
 import { manualTaskRoutes, taskMediaContentRoutes } from './manual-tasks.js';
 import { connectRoutes } from './connect.js';
 import { inboxNoticeRoutes } from './inbox-notices.js';
+import { lepsRoutes } from './leps.js';
 
 const routes: readonly AppRouteContribution<Application>[] = [
   accessKeyRoutes,
@@ -24,6 +25,7 @@ const routes: readonly AppRouteContribution<Application>[] = [
   taskMediaContentRoutes,
   connectRoutes,
   inboxNoticeRoutes,
+  lepsRoutes,
 ];
 
 export default routes;
