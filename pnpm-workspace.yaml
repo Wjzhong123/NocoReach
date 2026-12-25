@@ -1,5 +1,6 @@
 packages:
-  - 'app-plugins/*'
+  - app-plugins/*
+  - packages/*
 
 # Keep the host and local plugins on one i18n context and App Client type identity.
 overrides:

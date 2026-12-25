@@ -220,7 +220,8 @@
     "@nocobase/app-plugin-mail": "1.0.0-beta.29",
     "@nocobase/app-plugin-template-print": "0.0.2-beta.3",
     "@nocoreach/app-plugin-mock": "file:app-plugins/nocoreach-mock",
-    "@nocobase/app-plugin-demo-mode": "0.2.0-beta.15"
+    "@nocobase/app-plugin-demo-mode": "0.2.0-beta.15",
+    "@nocoreach/app-plugin-creator": "workspace:*"
   },
   "scripts": {
     "postinstall": "nocobase skills sync",

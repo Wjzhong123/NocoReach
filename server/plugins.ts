@@ -20,6 +20,7 @@ import {
 import scheduler from '@nocobase/app-plugin-scheduler/server';
 import file from '@nocobase/app-plugin-file/server';
 import demoMode from '@nocobase/app-plugin-demo-mode/server';
+import creator from '@nocoreach/app-plugin-creator/server';
 
 const serverPlugins: AppServerPlugins = defineServerPlugins([
   authentication,
@@ -40,6 +41,7 @@ const serverPlugins: AppServerPlugins = defineServerPlugins([
   agents,
   nocoreachMock,
   demoMode,
+  creator,
 ]);
 
 export default serverPlugins;

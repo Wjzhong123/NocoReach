@@ -1,0 +1,54 @@
+# Standalone NocoReach + Creator Workbench deployment template.
+# This compose project is independent from any existing NocoBase / Postgres stack on the host.
+# Put real secrets in .env beside this file; never commit .env.
+
+name: nocoreach-prod
+
+services:
+  nocoreach:
+    image: ${NOCOREACH_IMAGE}
+    restart: unless-stopped
+    init: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    user: '${NOCOREACH_UID}:${NOCOREACH_GID}'
+    # Bind to loopback by default and publish through your reverse proxy / ingress.
+    ports:
+      - '${BIND}:${PORT}:13000'
+    environment:
+      APP_CONFIG_FILE: /app/config/config.yml
+      APP_BASE_PATH: ${APP_BASE_PATH}
+      APP_PUBLIC_ORIGIN: ${APP_PUBLIC_ORIGIN}
+      APP_DEFAULT_LOCALE: ${APP_DEFAULT_LOCALE}
+      # Must be false for production; sample data is seeded only on first install.
+      APP_SAMPLE_DATA: 'false'
+      DB_DIALECT: postgres
+      DB_HOST: postgres
+      DB_PORT: '5432'
+      DB_DATABASE: nocoreach
+      DB_USERNAME: nocoreach
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      # Only used on first start while the user table is empty.
+      INITIAL_ADMIN_USERNAME: ${INITIAL_ADMIN_USERNAME}
+      INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD}
+    volumes:
+      - ./data/storage:/app/storage
+      - ./config:/app/config:ro
+
+  postgres:
+    image: ${POSTGRES_IMAGE}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nocoreach
+      POSTGRES_USER: nocoreach
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U nocoreach -d nocoreach']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data

@@ -64,7 +64,16 @@ export default createAppViteConfig(async (environment) => {
         : {}),
     },
     resolve: {
-      dedupe: ['react', 'react-dom', 'react-router'],
+      // Keep App Client runtime singletons (React context, api client token) shared
+      // between the host and workspace app-local plugins.
+      dedupe: [
+        'react',
+        'react-dom',
+        'react-router',
+        '@nocobase/app-client',
+        '@nocobase/i18n',
+        'react-i18next',
+      ],
     },
   };
 });
