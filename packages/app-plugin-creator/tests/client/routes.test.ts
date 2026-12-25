@@ -19,7 +19,7 @@ describe('@nocoreach/app-plugin-creator client routes', () => {
       }>;
     }>;
     expect(root).toMatchObject({ parent: 'app' });
-    expect(root.routes).toHaveLength(2);
+    expect(root.routes).toHaveLength(6);
     expect(root.routes[0]).toMatchObject({
       name: 'creator',
       path: '/creator',
@@ -31,7 +31,24 @@ describe('@nocoreach/app-plugin-creator client routes', () => {
       name: 'creator-work',
       path: '/creator/works/:id',
     });
-    expect(typeof root.routes[0].componentLoader).toBe('function');
-    expect(typeof root.routes[1].componentLoader).toBe('function');
+    expect(root.routes[2]).toMatchObject({
+      name: 'creator-dispatch',
+      path: '/creator/dispatch',
+    });
+    expect(root.routes[3]).toMatchObject({
+      name: 'creator-video',
+      path: '/creator/video',
+    });
+    expect(root.routes[4]).toMatchObject({
+      name: 'creator-video-detail',
+      path: '/creator/video/:id',
+    });
+    expect(root.routes[5]).toMatchObject({
+      name: 'creator-inspiration',
+      path: '/creator/inspiration',
+    });
+    for (const route of root.routes) {
+      expect(typeof route.componentLoader).toBe('function');
+    }
   });
 });

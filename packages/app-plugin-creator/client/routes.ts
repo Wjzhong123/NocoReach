@@ -25,6 +25,38 @@ const routes: AppClientRouteContribution = defineAppRoutes([
     breadcrumb: { title: 'navigation.creator' },
     componentLoader: () => import('./pages/creator-editor-page.js'),
   },
+  {
+    name: 'creator-dispatch',
+    path: '/creator/dispatch',
+    auth: 'required',
+    authz: 'skip',
+    breadcrumb: { title: 'navigation.creator' },
+    componentLoader: () => import('./pages/creator-dispatch-page.js'),
+  },
+  {
+    name: 'creator-video',
+    path: '/creator/video',
+    auth: 'required',
+    authz: 'skip',
+    breadcrumb: { title: 'navigation.creator' },
+    componentLoader: () => import('./pages/creator-video-list-page.js'),
+  },
+  {
+    name: 'creator-video-detail',
+    path: '/creator/video/:id',
+    auth: 'required',
+    authz: 'skip',
+    breadcrumb: { title: 'navigation.creator' },
+    componentLoader: () => import('./pages/creator-video-detail-page.js'),
+  },
+  {
+    name: 'creator-inspiration',
+    path: '/creator/inspiration',
+    auth: 'required',
+    authz: 'skip',
+    breadcrumb: { title: 'navigation.creator' },
+    componentLoader: () => import('./pages/creator-inspiration-page.js'),
+  },
 ]);
 
 export default routes;

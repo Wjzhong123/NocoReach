@@ -19,9 +19,19 @@ import { creatorServiceToken } from '../tokens.js';
 import {
   AiResultViewSchema,
   AiSchema,
+  AnalyzeLinkSchema,
+  LinkAnalysisViewSchema,
   ContextQuerySchema,
   ContextViewSchema,
+  CreateVideoPlanSchema,
   CreateWorkSchema,
+  GenerateVideoPlanPartSchema,
+  ListVideoPlansQuerySchema,
+  UpdateVideoPlanSchema,
+  VideoPlanOverviewQuerySchema,
+  VideoPlanOverviewSchema,
+  VideoPlanViewSchema,
+  CreatorDispatchViewSchema,
   IdParamSchema,
   ListWorksQuerySchema,
   PageMetaSchema,
@@ -293,7 +303,7 @@ export const apiRoutes = defineApiRoutes<AppPluginApplication>(
       '/creator/works/ai',
       describeRoute({
         tags: TAG,
-        summary: 'Run AI assist for outline, draft, or rewrite',
+        summary: 'Run AI assist for outline, draft, coauthor, or rewrite',
         operationId: 'creatorAiAssist',
         responses: {
           200: dataResponse(AiResultViewSchema),
@@ -305,6 +315,215 @@ export const apiRoutes = defineApiRoutes<AppPluginApplication>(
       async (context) => {
         const body = context.req.valid('json');
         const data = await service().aiAssist(userId(context), body);
+        return context.json({ data });
+      },
+    );
+
+    routes.get(
+      '/creator/link-analyses',
+      describeRoute({
+        tags: TAG,
+        summary: 'List public link teardown analyses for a project',
+        operationId: 'creatorListLinkAnalyses',
+        responses: {
+          200: listResponse(
+            LinkAnalysisViewSchema,
+            z.object({ total: z.number().int() }),
+          ),
+          ...apiErrorResponses,
+        },
+      }),
+      apiValidator('query', ContextQuerySchema),
+      async (context) => {
+        const query = context.req.valid('query');
+        const data = await service().listLinkAnalyses(
+          userId(context),
+          query.projectId,
+        );
+        return context.json({ data, meta: { total: data.length } });
+      },
+    );
+
+    routes.post(
+      '/creator/link-analyses',
+      describeRoute({
+        tags: TAG,
+        summary:
+          'Analyze a public link for viral hooks, structure and topic ideas',
+        operationId: 'creatorAnalyzeLink',
+        responses: {
+          201: dataResponse(LinkAnalysisViewSchema),
+          ...apiErrorResponses,
+          409: apiErrorResponse(409),
+        },
+      }),
+      apiValidator('json', AnalyzeLinkSchema),
+      async (context) => {
+        const body = context.req.valid('json');
+        const data = await service().analyzeLink(userId(context), body);
+        return context.json({ data }, 201);
+      },
+    );
+
+    routes.get(
+      '/creator/dispatch',
+      describeRoute({
+        tags: TAG,
+        summary: 'Get creator dispatch overview for a project',
+        operationId: 'creatorGetDispatch',
+        responses: {
+          200: dataResponse(CreatorDispatchViewSchema),
+          ...apiErrorResponses,
+        },
+      }),
+      apiValidator('query', ContextQuerySchema),
+      async (context) => {
+        const query = context.req.valid('query');
+        const data = await service().getDispatch(
+          userId(context),
+          query.projectId,
+        );
+        return context.json({ data });
+      },
+    );
+
+    routes.get(
+      '/creator/video-plans',
+      describeRoute({
+        tags: TAG,
+        summary: 'List HyperFrames and Remotion style video plans',
+        operationId: 'creatorListVideoPlans',
+        responses: {
+          200: listResponse(VideoPlanViewSchema, PageMetaSchema),
+          ...apiErrorResponses,
+        },
+      }),
+      apiValidator('query', ListVideoPlansQuerySchema),
+      async (context) => {
+        const query = context.req.valid('query');
+        const result = await service().listVideoPlans(userId(context), query);
+        return context.json({
+          data: result.rows,
+          meta: {
+            page: query.page,
+            pageSize: query.pageSize,
+            total: result.total,
+          },
+        });
+      },
+    );
+
+    routes.get(
+      '/creator/video-plans/overview',
+      describeRoute({
+        tags: TAG,
+        summary: 'Get video production pipeline overview',
+        operationId: 'creatorGetVideoPlanOverview',
+        responses: {
+          200: dataResponse(VideoPlanOverviewSchema),
+          ...apiErrorResponses,
+        },
+      }),
+      apiValidator('query', VideoPlanOverviewQuerySchema),
+      async (context) => {
+        const query = context.req.valid('query');
+        const data = await service().getVideoPlanOverview(
+          userId(context),
+          query.projectId,
+        );
+        return context.json({ data });
+      },
+    );
+
+    routes.post(
+      '/creator/video-plans',
+      describeRoute({
+        tags: TAG,
+        summary: 'Create a video script and storyboard plan',
+        operationId: 'creatorCreateVideoPlan',
+        responses: {
+          201: dataResponse(VideoPlanViewSchema),
+          ...apiErrorResponses,
+          409: apiErrorResponse(409),
+        },
+      }),
+      apiValidator('json', CreateVideoPlanSchema),
+      async (context) => {
+        const body = context.req.valid('json');
+        const data = await service().createVideoPlan(userId(context), body);
+        return context.json({ data }, 201);
+      },
+    );
+
+    routes.get(
+      '/creator/video-plans/:id',
+      describeRoute({
+        tags: TAG,
+        summary: 'Get a video script and storyboard plan',
+        operationId: 'creatorGetVideoPlan',
+        responses: {
+          200: dataResponse(VideoPlanViewSchema),
+          ...apiErrorResponses,
+          404: apiErrorResponse(404),
+        },
+      }),
+      apiValidator('param', IdParamSchema),
+      async (context) => {
+        const param = context.req.valid('param');
+        const data = await service().getVideoPlan(userId(context), param.id);
+        return context.json({ data });
+      },
+    );
+
+    routes.patch(
+      '/creator/video-plans/:id',
+      describeRoute({
+        tags: TAG,
+        summary: 'Update a video plan script, storyboard, captions or motion',
+        operationId: 'creatorUpdateVideoPlan',
+        responses: {
+          200: dataResponse(VideoPlanViewSchema),
+          ...apiErrorResponses,
+          400: apiErrorResponse(400),
+          404: apiErrorResponse(404),
+          409: apiErrorResponse(409),
+        },
+      }),
+      apiValidator('param', IdParamSchema),
+      apiValidator('json', UpdateVideoPlanSchema),
+      async (context) => {
+        const param = context.req.valid('param');
+        const body = context.req.valid('json');
+        const data = await service().updateVideoPlan(
+          userId(context),
+          param.id,
+          body,
+        );
+        return context.json({ data });
+      },
+    );
+
+    routes.post(
+      '/creator/video-plans/:id/ai',
+      describeRoute({
+        tags: TAG,
+        summary: 'AI assist for video script, storyboard, captions or motion',
+        operationId: 'creatorGenerateVideoPlanPart',
+        responses: {
+          200: dataResponse(VideoPlanViewSchema),
+          ...apiErrorResponses,
+          409: apiErrorResponse(409),
+        },
+      }),
+      apiValidator('param', IdParamSchema),
+      apiValidator('json', GenerateVideoPlanPartSchema),
+      async (context) => {
+        const param = context.req.valid('param');
+        const body = context.req.valid('json');
+        const data = await service().generateVideoPlanPart(userId(context), {
+          id: param.id,
+          ...body,
+        });
         return context.json({ data });
       },
     );

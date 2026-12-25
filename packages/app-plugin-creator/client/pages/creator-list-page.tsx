@@ -1,6 +1,12 @@
 import { useApiClient } from '@nocobase/app-client';
 import { useTranslation } from '@nocobase/i18n/client';
-import { Plus, Search } from 'lucide-react';
+import {
+  Clapperboard,
+  Compass,
+  LayoutDashboard,
+  Plus,
+  Search,
+} from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -222,6 +228,36 @@ export default function CreatorListPage(): ReactElement {
               ))}
             </SelectContent>
           </Select>
+          <Button
+            variant='outline'
+            disabled={!projectId}
+            onClick={() => {
+              void navigate('/creator/video');
+            }}
+          >
+            <Clapperboard />
+            {t('video.title')}
+          </Button>
+          <Button
+            variant='outline'
+            disabled={!projectId}
+            onClick={() => {
+              void navigate('/creator/inspiration');
+            }}
+          >
+            <Compass className='size-4' />
+            {t('inspiration.title')}
+          </Button>
+          <Button
+            variant='outline'
+            disabled={!projectId}
+            onClick={() => {
+              void navigate('/creator/dispatch');
+            }}
+          >
+            <LayoutDashboard className='size-4' />
+            {t('navigation.dispatch')}
+          </Button>
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger render={<Button disabled={!projectId} />}>
               <Plus className='size-4' />

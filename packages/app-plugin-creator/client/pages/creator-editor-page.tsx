@@ -73,6 +73,7 @@ export default function CreatorEditorPage(): ReactElement {
   const [versions, setVersions] = useState<CreatorVersion[]>([]);
 
   const [instruction, setInstruction] = useState('');
+  const [coauthorInstruction, setCoauthorInstruction] = useState('');
   const [aiOutput, setAiOutput] = useState('');
   const [aiMode, setAiMode] = useState<CreatorAiMode | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
@@ -214,6 +215,7 @@ export default function CreatorEditorPage(): ReactElement {
         content,
         language: work.language,
         ...(mode === 'rewrite' ? { instruction } : {}),
+        ...(mode === 'coauthor' ? { instruction: coauthorInstruction } : {}),
       });
       setAiMode(result.mode);
       setAiOutput(result.text);
@@ -233,6 +235,12 @@ export default function CreatorEditorPage(): ReactElement {
     if (aiMode === 'outline') {
       setOutline(aiOutput);
       setAiNotice(t('ai.applyingOutline'));
+    } else if (aiMode === 'coauthor') {
+      const revisedDraft = aiOutput.match(
+        /##\s*Revised draft\s*\n([\s\S]*?)(?=\n##\s*Notes\s*\n|$)/i,
+      )?.[1];
+      setContent((revisedDraft ?? aiOutput).trim());
+      setAiNotice(t('ai.applyingContent'));
     } else {
       setContent(aiOutput);
       setAiNotice(t('ai.applyingContent'));
@@ -475,6 +483,27 @@ export default function CreatorEditorPage(): ReactElement {
               onClick={() => void onAi('draft')}
             >
               {t('ai.draft')}
+            </Button>
+            <Separator />
+            <div className='grid gap-1.5'>
+              <Label htmlFor='creator-coauthor-instruction'>
+                {t('ai.coauthorInstruction')}
+              </Label>
+              <Textarea
+                id='creator-coauthor-instruction'
+                rows={3}
+                value={coauthorInstruction}
+                onChange={(e) => setCoauthorInstruction(e.target.value)}
+                placeholder={t('ai.coauthorInstructionPlaceholder')}
+              />
+            </div>
+            <Button
+              variant='outline'
+              size='sm'
+              disabled={aiBusy || context?.aiConfigured === false}
+              onClick={() => void onAi('coauthor')}
+            >
+              {t('ai.coauthor')}
             </Button>
             <Separator />
             <div className='grid gap-1.5'>

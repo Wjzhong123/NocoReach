@@ -5,7 +5,8 @@
 本说明用于把 **NocoReach + Creator Workbench（创作台）MVP** 投到 K8 服务器。当前主机是 Docker Compose 风格部署（`one@192.168.1.210`，无 `kubectl`），因此用独立 compose project `nocoreach-prod`、独立目录、独立端口、独立 Postgres 数据目录，与现有服务完全隔离。
 
 - 首投包含：官方 NocoReach 基座 + 本地插件 `@nocoreach/app-plugin-creator`（`/creator` 创作台）。
-- 首投不包含：OpenViking、doc-coauthoring、Paperclip、HyperFrames、Remotion、Popost 集成；这些作为 V2 backlog，不阻塞首投。
+- 首投已包含（内置等价能力，非外部 skill 安装）：doc-coauthoring 风格「协作打磨」、OpenViking 风格「选题拆解」（公开链接抓取 + SSRF 门禁 + 默认 Chat 模型五段拆解）、Paperclip 风格「调度台」（仅聚合真实记录，不伪造成本/进度/后台执行）与 HyperFrames + Remotion 风格「视频制作」规划（口播脚本/分镜/单镜重跑 + 文字卡/金句卡/数字滚动/动效层 JSON 规划）。
+- 首投不包含：外部 OpenViking、doc-coauthoring、Paperclip、HyperFrames、Remotion skill 安装包本体、真实 MP4 视频渲染与 Popost 外部多平台自动发布集成（作为 V2 可选扩展）。
 - 绝不触碰主机现有 `nocobase`、`nocobase-db`、`yuanshanru-leps-preview` 容器与数据。
 - 本地 `13010` 是演示/验收实例，带 `APP_SAMPLE_DATA=true` 与示例项目；**不要把 13010 的数据库复制到 K8**。
 
@@ -85,10 +86,12 @@ ssh one@192.168.1.210 'cd /opt/nocoreach-prod && docker compose -p nocoreach-pro
 ssh one@192.168.1.210 'cd /opt/nocoreach-prod && docker compose -p nocoreach-prod logs -f nocoreach'
 ```
 
-首启会创建空库与 Creator Workbench 两张业务表：
+首启会创建空库与 Creator Workbench 四张业务表：
 
-- `nr_creator_works`
-- `nr_creator_versions`
+- `nrCreatorWorks`
+- `nrCreatorVersions`
+- `nrCreatorLinkAnalyses`
+- `nrCreatorVideoPlans`
 
 健康检查：
 
@@ -98,7 +101,7 @@ ssh one@192.168.1.210 'curl -fsS http://127.0.0.1:13012/api/healthz'
 # curl -fsS http://127.0.0.1:13012/nocoreach/api/healthz
 ```
 
-浏览器打开 `APP_PUBLIC_ORIGIN`（或经反代的公网地址），用首次管理员登录；进入 `/creator`（若配置 `APP_BASE_PATH=/nocoreach`，则为 `/nocoreach/creator`）确认「创作台」菜单与中文界面。前端变更后需硬刷新 `Cmd + Shift + R`。
+浏览器打开 `APP_PUBLIC_ORIGIN`（或经反代的公网地址），用首次管理员登录；进入 `/creator`（若配置 `APP_BASE_PATH=/nocoreach`，则为 `/nocoreach/creator`）确认「创作台」菜单与中文界面，并通过列表页「调度台」进入 `/creator/dispatch`（或 `/nocoreach/creator/dispatch`）确认真实阶段、稿件队列、最近动作与关联任务；从列表页「视频制作」进入 `/creator/video`（或 `/nocoreach/creator/video`），确认视频方案列表、新建入口与「不直接渲染 MP4」边界提示可见，进入任一方案详情确认分镜 Tab 与「单独重跑此镜」按钮可用。前端变更后需硬刷新 `Cmd + Shift + R`。
 
 ## 5. 反代 / 服务暴露建议
 
@@ -116,7 +119,7 @@ Creator Workbench 的 AI 辅助不伪造结果：未配置默认 Chat 模型时�
 首次登录后按业务需要在 NocoReach 内配置：
 
 1. 模型服务与默认 Chat 模型；
-2. Agent / Runner（如需使用官方 Agents 与在线任务）；
+2. Agent / Runner（如需使用官方 Agents 与在线任务）；「选题拆解」直接复用默认 Chat 模型，不额外需要 Agent / Runner；
 3. 邀请真实成员并分配项目成员关系。
 
 生产数据库为空库，不会包含 13010 的示例项目或 QA 验收稿件。
@@ -143,10 +146,12 @@ ssh one@192.168.1.210 'cd /opt/nocoreach-prod && docker compose -p nocoreach-pro
 | 独立容器   | `docker compose -p nocoreach-prod ps`                                                    | 仅 `nocoreach` 与 `postgres`，不影响其他容器   |
 | 健康       | `curl -fsS http://127.0.0.1:13012/api/healthz`                                           | HTTP 200，`ok: true`                           |
 | 创作台入口 | 浏览器登录 `APP_PUBLIC_ORIGIN`，打开 `/creator`                                          | 菜单显示「创作台」，中文无 i18n key 直出       |
+| 调度台入口 | 从列表页进入 `/creator/dispatch`                                                           | 显示真实阶段、队列、最近动作与关联任务，无伪造成本/进度/后台执行 |
+| 视频制作入口 | 从列表页进入 `/creator/video` 并打开方案详情 | 显示方案列表、分镜/文字卡/动效 Tab 与单镜重跑，明确提示不渲染 MP4 |
 | 空库       | 项目列表 / 稿件列表                                                                      | 无 Acme、无 QA 验收稿                          |
 | 真实写入   | 新建项目/稿件并保存、提交审核                                                            | 可写可读，版本与状态流转正常                   |
 | AI 门禁    | 未配置模型时点击 AI 辅助                                                                 | 返回明确配置提示，不伪造结果                   |
-| 迁移表     | `docker compose -p nocoreach-prod exec postgres psql -U nocoreach -d nocoreach -c '\dt'` | 存在 `nr_creator_works`、`nr_creator_versions` |
+| 迁移表     | `docker compose -p nocoreach-prod exec postgres psql -U nocoreach -d nocoreach -c '\dt'` | 存在 `nrCreatorWorks`、`nrCreatorVersions`、`nrCreatorLinkAnalyses`、`nrCreatorVideoPlans` |
 | 重启持久化 | `docker compose -p nocoreach-prod restart nocoreach`                                     | 数据与登录态保留                               |
 
 ## 9. 代码仓库与推送边界
